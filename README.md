@@ -1,86 +1,141 @@
-# LittleMonty160
+# The LittleMonty Suite
 
-LittleMonty160 is a 160-bit Montgomery curve for the [**ECDLP PoC||GTFO** challenge][poc-gtfo]. Its prime subgroup is close to $2^{158}$, for about $2^{79}$ group operations of generic classical discrete-log work. Finding the private scalar is the point of this exercise. **Keep real keys off this curve.**
+A suite of tiny to medium-sized Montgomery curves for ECDLP-solving challenges,
+similar to the RSA challenges. LittleMonty [adapts the CFRG's curve selection
+procedure to each field width][selection].
 
-The `littlemonty160` crate contains the public Montgomery ladder, challenge verifier, and parameter generator. You can [reproduce the numbers from a checkout][reproduce].
+[Pick a curve from the full challenge table][suite-table]. There are 43 of them, from LittleMonty10 through LittleMonty220 in five-bit increments. **Keep real keys off this whole family.**
 
-## Picking a prime
-
-Start at $2^{160}$ and walk down to the first prime congruent to 3 modulo 4. That gives **$p = 2^{160} - 57$**. The largest prime below the same power of two is actually $2^{160}-47$, which is 1 modulo 4. I picked the 3-mod-4 branch for two reasons. [RFC 7748 allows cofactor four on both the curve and the twist][curve-search], and a square root of any nonzero quadratic residue $z$ is $z^{(p+1)/4}$. The small offset also gives a convenient reduction identity, $2^{160} \equiv 57 \pmod p$. [RFC 7748 takes the field prime as input][curve-criteria]. The rule for picking this particular prime belongs to LittleMonty.
-
-Why 160? [Certicom's prime-field ECCp-109 fell in 2002][eccp-109]. ANSSI's March 2026 guide [still lists ECCp-131 as unsolved][eccp-131]. Certicom even [put a 163-bit prime-field target on the board][certicom-challenges]. For a data point outside the Certicom series, researchers [solved a 114-bit instance on a Barreto–Naehrig curve][bn-114]. A record on a different curve or different hardware doesn't give us a price quote.
-
-| Field size | Largest prime below the power of two congruent to 3 mod 4 | Generic work with cofactor 4 |
-| --- | --- | --- |
-| 144 bits | $2^{144}-369$ | about $2^{71}$ group operations |
-| **160 bits** | **$2^{160}-57$** | **about $2^{79}$ group operations** |
-
-The extra two bytes buy roughly **256 times** as much generic work. Those estimates describe group operations, not elapsed time. A sufficiently large computation or a new algorithm can change which challenges are practical.
-
-## Curve and generator
-
-Over $\mathbb{F}_p$, use the Montgomery equation **$v^2 = u^3 + 17194u^2 + u$**. The point at infinity is the identity.
-
-| Parameter | Value |
-| --- | --- |
-| Field prime $p$ | `1461501637330902918203684832716283019655932542919` |
-| Curve subgroup prime $r$ | `365375409332725729550921683626742238318414931419` |
-| Twist subgroup prime $r'$ | `365375409332725729550920732731399271509551340041` |
-| Curve and twist cardinalities | $4r$ and $4r'$ |
-| Generator $G=(u,v)$ | `(4, 321517715545296272735753942851939253924393512836)` |
-| Frobenius trace $t=p+1-4r$ | `-1901790685933617727182756` |
-| Fundamental CM discriminant $D$ | `-557299684054937863282255990874879266739776604035` |
-| Embedding degrees of curve and twist | $r-1$ and $(r'-1)/2$, respectively |
-
-Following [the CFRG's coefficient search for this class of primes][curve-search], try $A=6,10,14,\ldots$ in order. Require both cardinalities to be four times a prime and check the trace, embedding-degree and CM discriminant conditions. The first qualifying coefficient is **17194**, after 4,297 earlier candidates. The trace lies outside $\{0,1\}$, both embedding degrees exceed their respective $(r-1)/100$ bounds, and $|D|>2^{100}$. For the generator, [take the smallest positive $u$ in the prime subgroup][base-point]. Here $u=1,3$ do not lift to points, $u=2$ lifts to points of order $2r$, and $u=4$ lifts to points of order $r$. LittleMonty uses the even $v$ to fix the generator's sign.
-
-## ECDLP PoC||GTFO
-
-Here is the Montgomery $u$-coordinate of the public challenge point, encoded as 20 big-endian bytes in hex.
-
-```text
-981dd0da11943cba3faa767c0280b09e34e736ae
-```
-
-**Find the integer $1 \le d \le (r-1)/2$ for which $u(dG)$ equals that number.** A Montgomery ladder gives the same coordinate for $dG$ and $(r-d)G$. Requiring the smaller representative leaves exactly one answer. Encode it as 40 hexadecimal digits, most significant first.
-
-1. Hash the ASCII bytes `PoC||GTFO-LittleMonty160` with SHA-256. Interpret the first 20 digest bytes as an unsigned big-endian $u$.
-2. Require $u<p$ and $u^3+17194u^2+u$ to be a nonzero quadratic residue modulo $p$. Lift to either point $R$ with that coordinate and compute $Q=4R$ to clear the cofactor.
-3. If either check fails or $Q$ is the identity, hash all 32 raw bytes of the current digest and retry. Output $u(Q)$. The two possible lifts of $R$ give the same output.
-
-The very first digest works. Its first 20 bytes are `fe541d9d3e1f50f2360ff5533c9f75273a124008`. The public recipe chooses a coordinate directly, so it supplies no known multiplier relative to $G$.
-
-## Reproducing the numbers
+The `littlemonty-suite` crate gives each selected curve its own module. For
+example, `littlemonty_suite::littlemonty10` provides the field prime, curve
+coefficient, subgroup orders, generator, `CHALLENGE_U`, and a `const fn mul_u`.
+The default build includes 22 curves, one every 10 bits from 10 through 220. Set
+`LITTLEMONTY_BITS` to `by5` or a comma-separated list to change the selection.
+Use `--no-default-features` for the generic Montgomery ladder alone.
 
 ```sh
-cargo run --locked --quiet --example challenge
-cargo run --locked --quiet --example challenge -- "$d"
-cargo test --locked --all-targets
+LITTLEMONTY_BITS=10 cargo test --release             # just LittleMonty10
+cargo build --release                                # by10, 22 curves through 220
+LITTLEMONTY_BITS=by5 cargo test --release --all-targets  # all 43 curves
 ```
 
-The library runs [the differential Montgomery ladder from RFC 7748][ladder] for 160 steps. Field elements use [`crypto-bigint`’s `ConstMontyForm` with the prime fixed at compile time][monty-form]. The doubling step computes $Z_2 = E(AA + a_{24}E)$.[^1] You can call `mul_u` in a `const` initializer when the coordinate and scalar are known at compile time. The backing integer is `U192`. Each coordinate fits in 160 bits and encodes as exactly 20 big-endian bytes.
-
-The ladder uses every scalar bit as supplied, including the top and bottom bits. Each step uses conditional swaps, and the final inversion uses `ConstMontyForm::invert`. The returned `Option` distinguishes a finite $u=0$ from the point at infinity. The library is `no_std` and uses stack-allocated arithmetic.
-
-To regenerate the parameters from the bit length, install PARI/GP with its SEA data (`pari-gp` and `pari-seadata` on Debian) and run the generator.
+The [TSV produced by Sage][suite-tsv] is the source for the Rust modules, [the Markdown table][suite-table], and [the JSON export][suite-json]. The first column, `bits`, is decimal. The other columns are hexadecimal integers. JSON stores those integers as strings to preserve every bit. Rebuild both exports after editing the TSV.
 
 ```sh
-cargo run --locked --release --example generate
+cargo run --quiet --example export -- markdown > SUITE.md
+cargo run --quiet --example export -- json > littlemonty.json
 ```
 
-The Rust driver searches the coefficients in order. PARI/GP counts the points, proves primality of the two subgroup orders, computes the fundamental discriminant and embedding degrees, and checks the generator. Only this regeneration step needs PARI/GP. The challenge and submission verifier run entirely in Rust.
+Both formats accept an optional input path. For example, `cargo run --quiet --example export -- json my-curves.tsv` exports just the records in that file.
 
-[^1]: Here $a_{24}=(A-2)/4=4298$ and $E=AA-BB$. If you’re reading along in `curve25519-dalek`, [dalek adds the multiple of $E$ to $BB$][dalek-doubling]. Since $AA=BB+E$, the same expression on LittleMonty is $BB+4299E$. Dalek’s API and field arithmetic are specific to Curve25519.
+With SageMath and [PARI’s SEA data for point counting][sea-data] installed, you can regenerate the entire suite and compare it byte for byte with the committed copy.
+
+```sh
+sage curves.sage by5 > regenerated.tsv && diff -u littlemonty.tsv regenerated.tsv
+```
+
+Each field width has its own deterministic search. For a quick spot check, `sage curves.sage 10 15` prints just those two rows and the header. The [generator][suite-search] flushes a row as soon as it finishes. Cargo can also run `sage` from `PATH`, or the executable named by `SAGE`. Request an unlisted width from 10 through 220 to generate just the missing rows, or set `LITTLEMONTY_REGENERATE=1` to regenerate every requested width. Cargo writes the selected parameters and Rust source into `OUT_DIR`. Set `LITTLEMONTY_PARAMS` to an explicit TSV to build entirely from that file.
+
+The `generate` example prints the TSV used by that build. To reproduce a single
+row from scratch, run `LITTLEMONTY_REGENERATE=1 LITTLEMONTY_BITS=10 cargo run --quiet --example generate`.
+
+## Curve selection
+
+### Picking a prime
+
+[RFC 7748 takes the field prime as input][curve-criteria]. LittleMonty starts
+one step earlier. Given a field width $b$, try $p=2^b-c$ for $c=1,5,9,\ldots$
+in that order, skipping composites. Every candidate is $3 \pmod 4$. For these
+primes, [four is the minimum cofactor for both the curve and its quadratic
+twist][curve-search], and a nonzero square $z$ has the square root
+$z^{(p+1)/4}$ in $\mathbb{F}_p$.
+Starting close to a power of two also gives the reduction identity
+$2^b \equiv c \pmod p$ with a small $c$.
+
+### Choosing the curve and its twist
+
+Over $\mathbb{F}_p$, use the Montgomery equation $v^2=u^3+Au^2+u$. Try
+$A=6,10,14,\ldots$ in order, so the ladder constant $(A-2)/4$ starts at one
+and increases by one. If the curve has $N$ points including the point at
+infinity, its twist has $N'=2(p+1)-N$. Take the first $A$ for which $N=4r$
+and $N'=4r'$ with both $r$ and $r'$ proven prime by Sage. The challenge lives
+in the subgroup of order $r$, so [the expected work for Pollard rho][rho]
+scales as $\sqrt r$, roughly $2^{(b-2)/2}$ group operations.
+
+Apply [the CFRG's remaining checks][curve-criteria] to that curve. If any
+required check fails, move to the next field prime and restart at $A=6$.
+
+- The Frobenius trace $t=p+1-N$ must lie outside $\{0,1\}$ to exclude
+  supersingular curves and curves of order $p$.
+- The embedding degree $k$, the smallest positive integer for which
+  $p^k \equiv 1 \pmod r$, must exceed $(r-1)/100$. This sets a lower bound
+  on the field extension degree for a pairing-based reduction. LittleMonty
+  applies the same test to the twist using $r'$ and its own embedding degree.
+- Let $D$ be the [fundamental discriminant of the CM field][cm-discriminant]
+  $\mathbb{Q}(\sqrt{t^2-4p})$. For fields wider than 100 bits, require
+  $|D|>2^{100}$.
+
+**The curves through 100 bits have one explicit exception.** Here $4\mid t$,
+so $m=(t/2)^2-p$ is $1 \pmod 4$. Hasse's bound gives $-p\le m<0$.
+Removing square factors from $m$ gives $D$, so $|D|\le p$. The absolute
+bound is therefore unattainable at these widths. Every module exposes
+`ABS_CM_DISCRIMINANT` and `CM_BOUND_MET`.
+
+### Picking a generator
+
+Following [the CFRG's base-point rule][base-point], try $u=1,2,3,\ldots$.
+When $u^3+Au^2+u$ is a square, take the root whose representative
+$0\le v<p$ is even. Keep the first resulting point $G=(u,v)$ for which
+$rG$ is the point at infinity. Since $G$ is finite and $r$ is prime, $G$
+has order $r$.
+
+Try `sage curves.sage 10` for a small worked example. The field prime is
+$1019=2^{10}-5$, and the first qualifying coefficient is $A=182$. The curve
+has $964=4\cdot241$ points and its twist has $1076=4\cdot269$. The first
+generator in the search is $G=(5,596)$.
+
+## Deriving the challenge point
+
+Each [PoC||GTFO challenge][poc-gtfo] starts from a public string. Hashing
+to a coordinate makes the target reproducible without supplying its discrete
+logarithm relative to $G$.
+
+1. Hash the ASCII string `PoC||GTFO-LittleMonty` followed immediately by the
+   decimal field width $b$. Interpret the **leftmost $b$ bits** of the SHA-256
+   digest as an unsigned big-endian coordinate $u$.
+2. Require $u<p$ and $u^3+Au^2+u$ to be a nonzero square modulo $p$. Lift
+   $u$ to either curve point $R$ and compute $Q=4R$ to clear the cofactor.
+   If either check fails or $Q$ is the point at infinity, hash all 32 raw
+   bytes of the current digest and take the next $u$ from the new digest.
+3. Publish $u(Q)$. Both choices of $R$ give the same coordinate. For
+   LittleMonty10 the encoded target is `03c0`.
+
+Find $1\le d\le (r-1)/2$ such that $u(dG)=u(Q)$. The bound selects the
+smaller of the two scalars $d$ and $r-d$ with that coordinate. Encode
+coordinates and submissions as exactly $\lceil b/8\rceil$ big-endian bytes.
+
+Run `cargo run --quiet --example challenge` to derive and print every target
+in your build. Pass a field width to print just that target, then optionally
+pass a hex-encoded scalar to check a submission.
+
+```console
+$ cargo run --quiet --example challenge -- 10
+03c0
+```
+
+## Why does it stop at 220?
+
+Because Sage is slow and I didn't want to wait.
 
 [poc-gtfo]: https://gist.github.com/tarcieri/5861d8510b54b88967a97dd1f3122fe8
-[reproduce]: #reproducing-the-numbers
+[selection]: #curve-selection
 [curve-search]: https://www.rfc-editor.org/rfc/rfc7748.html#appendix-A.2
 [curve-criteria]: https://www.rfc-editor.org/rfc/rfc7748.html#appendix-A
-[eccp-109]: https://www.certicom.com/en/about/news/release/2002/certicom-announces-elliptic-curve-cryptosystem--ecc--challenge-w
-[eccp-131]: https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-mecanismes-crypto-3.00.pdf#page=71
-[certicom-challenges]: https://www.certicom.com/content/dam/certicom/images/pdfs/cert_ecc_challenge.pdf#page=24
-[bn-114]: https://okayama.elsevierpure.com/en/publications/solving-114-bit-ecdlp-for-barreto-naehrig-curve/
 [base-point]: https://www.rfc-editor.org/rfc/rfc7748.html#appendix-A.3
-[ladder]: https://www.rfc-editor.org/rfc/rfc7748.html#section-5
-[monty-form]: https://docs.rs/crypto-bigint/0.7.11/crypto_bigint/modular/struct.ConstMontyForm.html
-[dalek-doubling]: https://github.com/dalek-cryptography/curve25519-dalek/blob/594808680c06ea424b897dafab0251ba48b3c7d1/curve25519-dalek/src/montgomery.rs#L435-L459
+[cm-discriminant]: https://safecurves.cr.yp.to/disc.html
+[rho]: https://safecurves.cr.yp.to/rho.html
+[suite-search]: curves.sage
+[suite-table]: SUITE.md
+[suite-tsv]: littlemonty.tsv
+[suite-json]: littlemonty.json
+[sea-data]: https://pari.math.u-bordeaux.fr/packages.html#seadata

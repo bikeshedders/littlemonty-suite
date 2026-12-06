@@ -1,62 +1,82 @@
-//! Generate the public u-coordinate or check a 20-byte big-endian scalar.
+//! Print the challenge targets or check one curve's big-endian scalar submission.
+
+#[path = "../tools/challenge.rs"]
+mod challenge;
+
 use base16ct::{HexDisplay, mixed};
-use crypto_bigint::{JacobiSymbol, U192};
-use littlemonty160::{A, FieldElement, GENERATOR_U, MODULUS, SUBGROUP_ORDER, mul_u};
-use sha2::{Digest, Sha256};
+use crypto_bigint::Uint;
+use std::{env, error::Error};
 
-const SEED: &[u8] = b"PoC||GTFO-LittleMonty160";
-const CURVE_A: FieldElement = FieldElement::new(&U192::from_u32(A));
-const COFACTOR: [u8; 20] = bytes_160(U192::from_u8(4));
-const MAX_REPRESENTATIVE: U192 = SUBGROUP_ORDER.shr(1);
+// The build script supplies the same list of curves to the library and this example.
+macro_rules! curves {
+    ($($module:ident($uint:ident, $bits:literal, $($params:tt)*);)+) => {
+        const WIDTHS: &[usize] = &[$($bits),+];
 
-fn challenge_u() -> U192 {
-    let mut digest = Sha256::digest(SEED);
-    loop {
-        let u = U192::from_be_slice_truncated(&digest[..20], 160);
-        if u < MODULUS {
-            let x = FieldElement::new(&u);
-            let rhs = x * ((x + CURVE_A) * x + FieldElement::ONE);
-            if matches!(rhs.jacobi_symbol(), JacobiSymbol::One)
-                && let Some(cleared) = mul_u(&u, &COFACTOR)
-            {
-                return cleared;
+        fn run(bits: usize, candidate: Option<&str>) -> Result<(), Box<dyn Error>> {
+            match bits {
+                $($bits => {
+                    use littlemonty_suite::$module::*;
+                    let seed = concat!("PoC||GTFO-LittleMonty", stringify!($bits));
+                    let target = challenge::derive(seed, FieldElement::new(&A), mul_u);
+                    show(target, SUBGROUP_ORDER, candidate, |d| mul_u(&GENERATOR_U, d))
+                },)+
+                _ => Err(format!("LittleMonty{bits} is not in this build (enabled: {WIDTHS:?})").into()),
             }
         }
-        digest = Sha256::digest(digest);
-    }
+    };
 }
 
-fn check_candidate(text: &str, target: &U192) -> Result<(), &'static str> {
-    let mut scalar = [0u8; 20];
-    if text.len() != 40 || mixed::decode(text, &mut scalar).is_err() {
-        return Err("expected 40 hexadecimal digits");
-    }
-    let d = U192::from_be_slice_truncated(&scalar, 160);
-    if d == U192::ZERO || d > MAX_REPRESENTATIVE {
-        return Err("use the representative from 1 through (r - 1)/2");
-    }
-    if mul_u(&GENERATOR_U, &scalar).as_ref() != Some(target) {
-        return Err("incorrect scalar");
+include!(concat!(env!("OUT_DIR"), "/littlemonty.rs"));
+
+fn show<const LIMBS: usize, const BYTES: usize>(
+    target: Uint<LIMBS>,
+    order: Uint<LIMBS>,
+    candidate: Option<&str>,
+    mul_generator: impl FnOnce(&[u8; BYTES]) -> Option<Uint<LIMBS>>,
+) -> Result<(), Box<dyn Error>> {
+    let bytes = target.to_be_bytes();
+    let encoded = bytes.as_slice().last_chunk::<BYTES>().unwrap();
+    println!("{:x}", HexDisplay(encoded));
+
+    if let Some(text) = candidate {
+        let scalar = decode_scalar(text, order)?;
+        if mul_generator(&scalar) != Some(target) {
+            return Err("incorrect scalar".into());
+        }
+        println!("u([d]G) = u(Q)");
     }
     Ok(())
 }
 
-const fn bytes_160(n: U192) -> [u8; 20] {
-    // Skip the four leading padding bytes of the 192-bit arithmetic representation.
-    *n.to_be_bytes().as_slice().last_chunk().unwrap()
+fn decode_scalar<const LIMBS: usize, const BYTES: usize>(
+    text: &str,
+    order: Uint<LIMBS>,
+) -> Result<[u8; BYTES], Box<dyn Error>> {
+    let mut scalar = [0; BYTES];
+    if text.len() != 2 * BYTES || mixed::decode(text, &mut scalar).is_err() {
+        return Err(format!("expected {} hexadecimal digits", 2 * BYTES).into());
+    }
+    // Decode the entire submission so high padding bits cannot alias a smaller scalar.
+    let d = Uint::from_be_slice_truncated(&scalar, Uint::<LIMBS>::BITS);
+    if d == Uint::ZERO || d > order.shr(1) {
+        return Err("use the representative from 1 through (r - 1)/2".into());
+    }
+    Ok(scalar)
 }
 
-fn main() -> Result<(), &'static str> {
-    let mut args = std::env::args().skip(1);
-    let candidate = args.next();
-    if args.next().is_some() {
-        return Err("expected at most one scalar");
+fn main() -> Result<(), Box<dyn Error>> {
+    let mut args = env::args().skip(1);
+    if let Some(width) = args.next() {
+        let candidate = args.next();
+        if args.next().is_some() {
+            return Err("usage: challenge [BITS [SCALAR_HEX]]".into());
+        }
+        return run(width.parse()?, candidate.as_deref());
     }
-    let target = challenge_u();
-    println!("{:x}", HexDisplay(&bytes_160(target)));
-    if let Some(candidate) = candidate {
-        check_candidate(&candidate, &target)?;
-        println!("u([d]G) = u(Q)");
+
+    for &bits in WIDTHS {
+        print!("LittleMonty{bits} ");
+        run(bits, None)?;
     }
     Ok(())
 }
@@ -64,33 +84,16 @@ fn main() -> Result<(), &'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crypto_bigint::U64;
 
     #[test]
-    fn public_point_matches_pari() {
-        let u = challenge_u();
-        assert_eq!(
-            format!("{:x}", HexDisplay(&bytes_160(u))),
-            "981dd0da11943cba3faa767c0280b09e34e736ae"
-        );
-        let r = bytes_160(SUBGROUP_ORDER);
-        assert_eq!(mul_u(&u, &r), None);
-    }
-
-    #[test]
-    fn canonical_scalar_for_generator() {
-        let g = GENERATOR_U;
-        assert_eq!(
-            format!("{:x}", HexDisplay(&bytes_160(g))),
-            "0000000000000000000000000000000000000004"
-        );
-        assert!(check_candidate(&format!("{:040x}", 1u8), &g).is_ok());
-        let negative_one = bytes_160(SUBGROUP_ORDER - U192::ONE);
-        assert_eq!(
-            check_candidate(&format!("{:x}", HexDisplay(&negative_one)), &g),
-            Err("use the representative from 1 through (r - 1)/2")
-        );
-        assert!(check_candidate(&format!("{:040x}", 0u8), &g).is_err());
-        assert!(check_candidate(&format!("{:040x}", 2u8), &g).is_err());
-        assert!(check_candidate("1", &g).is_err());
+    fn littlemonty10_scalar_encoding() {
+        let decode = |text| decode_scalar::<{ U64::LIMBS }, 2>(text, U64::from_u8(241));
+        assert_eq!(decode("0001").unwrap(), [0, 1]);
+        assert_eq!(decode("0078").unwrap(), [0, 120]);
+        assert_eq!(decode("000F").unwrap(), [0, 15]);
+        for invalid in ["1", "01", "000001", "00xz", "0000", "0079", "0401"] {
+            assert!(decode(invalid).is_err(), "{invalid}");
+        }
     }
 }

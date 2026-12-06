@@ -1,77 +1,55 @@
-use crypto_bigint::U192;
-use littlemonty160::{GENERATOR_U, MODULUS, SUBGROUP_ORDER, mul_u};
-
-const fn scalar(n: U192) -> [u8; 20] {
-    *n.to_be_bytes().as_slice().last_chunk().unwrap()
-}
+use crypto_bigint::{U64, U256, const_monty_params, modular::ConstMontyForm};
+use littlemonty_suite::montgomery_ladder;
 
 #[test]
-fn pari_gp_ellmul_vectors() {
-    // Full-point multiplication on ellinit([0,17194,0,1,0],p) in PARI/GP.
-    for (d, expected) in [
-        (1u8, "000000000000000000000000000000000000000000000004"),
-        (2, "0000000030e390c33c186d3a54de405f06fff1b5cdf6998d"),
-        (3, "00000000ba8aefe64b8d1f73191044be0a78e046a7266ce9"),
-        (7, "00000000687b7149df43c8d30b8932016d714812b5370089"),
-        (17, "00000000466391a1717f8ffd8864b89b40e170c55037f593"),
+fn littlemonty10_pari_gp_vectors() {
+    const_monty_params!(P1019, U64, "00000000000003fb");
+    type F = ConstMontyForm<P1019, { U64::LIMBS }>;
+    const A24: F = F::new(&U64::from_u8((182 - 2) / 4));
+    const G: U64 = U64::from_u8(5);
+
+    // Full-point ellmul on y² = x³ + 182x² + x with G = (5, 596).
+    for (d, u) in [
+        (1u16, 5u16),
+        (2, 972),
+        (3, 958),
+        (7, 513),
+        (17, 767),
+        (0x8001, 513),
     ] {
         assert_eq!(
-            mul_u(&GENERATOR_U, &scalar(d.into())),
-            Some(U192::from_be_hex(expected))
+            montgomery_ladder(&A24, &G, &d.to_be_bytes()),
+            Some(u.into())
         );
     }
-}
+    const ALL_ONES: Option<U64> = montgomery_ladder(&A24, &G, &[0xff; 2]);
+    assert_eq!(ALL_ONES, Some(767u16.into()));
 
-#[test]
-fn zero_order_and_sign() {
-    let u = GENERATOR_U;
-    let r = SUBGROUP_ORDER;
-    assert_eq!(mul_u(&u, &[0; 20]), None);
-    assert_eq!(mul_u(&u, &scalar(r)), None);
-    assert_eq!(mul_u(&u, &scalar(r - U192::ONE)), Some(u));
-    assert_eq!(mul_u(&u, &scalar(r + U192::ONE)), Some(u));
-}
-
-#[test]
-fn order_two_and_noncanonical_input() {
-    let zero = U192::ZERO;
-    assert_eq!(mul_u(&zero, &[0; 20]), None);
-    assert_eq!(mul_u(&zero, &scalar(U192::ONE)), Some(zero));
-    assert_eq!(mul_u(&zero, &scalar(2u8.into())), None);
-    // Doubling an order-four point also produces the finite coordinate zero.
-    assert_eq!(mul_u(&U192::ONE, &scalar(2u8.into())), Some(zero));
-    assert_eq!(mul_u(&MODULUS, &scalar(U192::ONE)), None);
-    assert_eq!(mul_u(&(MODULUS + U192::ONE), &scalar(U192::ONE)), None);
-    assert_eq!(mul_u(&(U192::ONE << 160), &scalar(U192::ONE)), None);
-}
-
-#[test]
-fn full_width_pari_gp_vectors() {
-    // Scalars 2^159 + 1 and 2^160 − 1 exercise the first and last ladder bits.
-    const ALL_ONES_PRODUCT: Option<U192> = mul_u(&GENERATOR_U, &[0xff; 20]);
-    let high_and_low = scalar((U192::ONE << 159) + U192::ONE);
-    for (product, expected) in [
-        (
-            mul_u(&GENERATOR_U, &high_and_low),
-            "0000000090cdb3531cfdecd00992aada2583485eaf5ad6f2",
-        ),
-        (
-            ALL_ONES_PRODUCT,
-            "000000002e8469dc9256b95f7e505b82c4606214ede9b1ad",
-        ),
-    ] {
-        assert_eq!(product, Some(U192::from_be_hex(expected)));
-    }
-}
-
-#[test]
-fn twist_pari_gp_vector() {
-    // Under t = −u the twist has equation w² = t³ − At² + t.
-    // PARI/GP gives −t([17]Q) below for t(Q) = −3.
+    // On the twist y² = x³ − 182x² + x, PARI/GP gives −x([17]P) = 900 for x(P) = −3.
     assert_eq!(
-        mul_u(&3u8.into(), &scalar(17u8.into())),
-        Some(U192::from_be_hex(
-            "00000000244391c227307073d249312353f39282c71eddbe"
+        montgomery_ladder(&A24, &U64::from_u8(3), &[17]),
+        Some(900u16.into())
+    );
+}
+
+#[test]
+fn curve25519_rfc7748_vector() {
+    const_monty_params!(
+        P25519,
+        U256,
+        "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed"
+    );
+    type F = ConstMontyForm<P25519, { U256::LIMBS }>;
+    const A24: F = F::new(&U256::from_u32((486_662 - 2) / 4));
+
+    // RFC 7748 §5.2 starts with k = u = 9. X25519 decodes k as 2^254 + 8.
+    let mut scalar = [0; 32];
+    scalar[0] = 0x40;
+    scalar[31] = 8;
+    assert_eq!(
+        montgomery_ladder(&A24, &U256::from_u8(9), &scalar),
+        Some(U256::from_le_hex(
+            "422c8e7a6227d7bca1350b3e2bb7279f7897b87bb6854b783c60e80311ae3079"
         ))
     );
 }
