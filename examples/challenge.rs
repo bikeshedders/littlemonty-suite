@@ -1,7 +1,9 @@
-//! Print the challenge targets or check one curve's big-endian scalar submission.
+//! Print challenge targets, check a scalar, or verify the submitted solution batches.
 
 #[path = "../tools/challenge.rs"]
 mod challenge;
+#[path = "../tools/solutions.rs"]
+mod solutions;
 
 use base16ct::{HexDisplay, mixed};
 use crypto_bigint::Uint;
@@ -69,7 +71,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     if let Some(width) = args.next() {
         let candidate = args.next();
         if args.next().is_some() {
-            return Err("usage: challenge [BITS [SCALAR_HEX]]".into());
+            return Err("usage: challenge [BITS [SCALAR_HEX] | solutions --check|--write]".into());
+        }
+        if width == "solutions" {
+            return solutions::run(candidate.as_deref());
         }
         return run(width.parse()?, candidate.as_deref());
     }

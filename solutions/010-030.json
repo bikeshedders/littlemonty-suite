@@ -1,0 +1,12 @@
+{
+  "solvers": ["@tarcieri", "Codex"],
+  "method": "Baby-step/giant-step",
+  "platform": "AMD EPYC 9V74",
+  "solutions": [
+    { "bits": 10, "scalar": "0066", "time": "0.62 ms" },
+    { "bits": 15, "scalar": "0e11", "time": "0.12 ms" },
+    { "bits": 20, "scalar": "01122c", "time": "0.26 ms" },
+    { "bits": 25, "scalar": "002d8f50", "time": "0.87 ms" },
+    { "bits": 30, "scalar": "031e1e2d", "time": "6.5 ms" }
+  ]
+}

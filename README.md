@@ -125,26 +125,50 @@ $ cargo run --quiet --example challenge -- 10
 
 ## Solved challenges
 
-LittleMonty10 through LittleMonty65 have verified solutions at every five-bit
-step. [Post your scalar, method, and preferred credit in the solutions thread][submissions].
+To submit solutions, open a pull request with one or more JSON files under
+[`solutions/`][batches]. Name each file for the first and last curve in a run
+of consecutive five-bit widths, padded to three digits. [`010-030.json`][batch-solve]
+contains five solutions. [`065.json`][single-solve] contains one. If you solve
+LittleMonty80 and LittleMonty90, submit `080.json` and `090.json` in the same PR.
+
+Each file shares one method and a list of solvers in credit order. Use `@handle`
+for a GitHub profile or a plain display name. Each result needs the field
+width (`bits`) and the fixed-width big-endian hex `scalar`. You can also record
+the `platform` for the batch and the `time` for each solve, including its unit.
+
+Run this from the checkout, then include your JSON files and the updated README in
+the same pull request.
+
+```sh
+LITTLEMONTY_BITS=by5 cargo run --locked --example challenge -- solutions --write
+```
+
+Every pull request runs the same command with `--check`. It verifies all
+submitted scalars, checks that each curve appears once, and compares the
+generated table and solver links with the README. You can also
+[discuss a solve in the solutions thread][submissions].
 
 <details>
 <summary>Show the verified scalars, methods, and solver credits</summary>
 
-| Curve | Scalar $d$ (big-endian hex) | Method | Solve time | Solved by |
-| --- | --- | --- | ---: | --- |
-| LittleMonty10 | `0066` | Baby-step/giant-step | 0.62 ms | [@tarcieri][tarcieri] / Codex |
-| LittleMonty15 | `0e11` | Baby-step/giant-step | 0.12 ms | [@tarcieri][tarcieri] / Codex |
-| LittleMonty20 | `01122c` | Baby-step/giant-step | 0.26 ms | [@tarcieri][tarcieri] / Codex |
-| LittleMonty25 | `002d8f50` | Baby-step/giant-step | 0.87 ms | [@tarcieri][tarcieri] / Codex |
-| LittleMonty30 | `031e1e2d` | Baby-step/giant-step | 6.5 ms | [@tarcieri][tarcieri] / Codex |
-| LittleMonty35 | `00e677f082` | Pollard rho | 65 ms | [@tarcieri][tarcieri] / Codex |
-| LittleMonty40 | `1a8596bb2f` | Pollard rho | 0.66 s | [@tarcieri][tarcieri] / Codex |
-| LittleMonty45 | `0022f3a4275a` | Pollard rho | 1.8 s | [@tarcieri][tarcieri] / Codex |
-| LittleMonty50 | `00685fc2364e77` | Pollard rho | 10 s | [@tarcieri][tarcieri] / Codex |
-| LittleMonty55 | `0dcc5f02dbd612` | Pollard rho | 86 s | [@tarcieri][tarcieri] / Codex |
-| LittleMonty60 | `0135fe65af56d580` | Pollard rho with negation | 8.23 s | [@tarcieri][tarcieri] / Codex |
-| LittleMonty65 | `003f1aad3a061a6216` | Parallel Pollard rho | 413.76 s | [@tarcieri][tarcieri] / Codex |
+<!-- BEGIN SOLUTIONS -->
+
+| Curve | Scalar $d$ (big-endian hex) | Method | Solve time | Platform | Solved by |
+| --- | --- | --- | ---: | --- | --- |
+| LittleMonty10 | `0066` | Baby-step/giant-step | 0.62 ms | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty15 | `0e11` | Baby-step/giant-step | 0.12 ms | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty20 | `01122c` | Baby-step/giant-step | 0.26 ms | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty25 | `002d8f50` | Baby-step/giant-step | 0.87 ms | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty30 | `031e1e2d` | Baby-step/giant-step | 6.5 ms | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty35 | `00e677f082` | Pollard rho | 65 ms | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty40 | `1a8596bb2f` | Pollard rho | 0.66 s | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty45 | `0022f3a4275a` | Pollard rho | 1.8 s | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty50 | `00685fc2364e77` | Pollard rho | 10 s | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty55 | `0dcc5f02dbd612` | Pollard rho | 86 s | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty60 | `0135fe65af56d580` | Pollard rho with negation | 8.23 s | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty65 | `003f1aad3a061a6216` | Parallel Pollard rho | 413.76 s | Apple M3 Max GPU (Metal) | [@tarcieri][solver-tarcieri] / Codex |
+
+<!-- END SOLUTIONS -->
 
 The December 6, 2026 run for LittleMonty10 through LittleMonty55 used
 [SageMath 10.9’s `Q.log(G)`][sage-log] on a lift of each published target.
@@ -191,8 +215,16 @@ Because Sage is slow and I didn't want to wait.
 [sea-data]: https://pari.math.u-bordeaux.fr/packages.html#seadata
 [solved]: #solved-challenges
 [submissions]: https://github.com/bikeshedders/littlemonty-suite/issues/1
-[tarcieri]: https://github.com/tarcieri
+[batches]: solutions/
+[single-solve]: solutions/065.json
+[batch-solve]: solutions/010-030.json
 [sage-log]: https://doc.sagemath.org/html/en/reference/arithmetic_curves/sage/schemes/elliptic_curves/ell_point.html#sage.schemes.elliptic_curves.ell_point.EllipticCurvePoint_finite_field.log
 [pari-dlog]: https://pari.math.u-bordeaux.fr/dochtml/html-stable/Arithmetic_functions.html#znlog
 [native-rho]: https://github.com/isogeny-labs/cryptanalysis/blob/7405c357725a5262d815e3c7a8ec26035aab7ea5/src/rho.c
 [metal-rho]: https://github.com/isogeny-labs/ecc-challenges/blob/d62cd62b01b4e4bb91f613cfcee6633b12e5b43d/worker/generic/engine_metal.mm
+
+<!-- BEGIN SOLVER LINKS -->
+
+[solver-tarcieri]: https://github.com/tarcieri
+
+<!-- END SOLVER LINKS -->
