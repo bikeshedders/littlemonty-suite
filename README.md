@@ -125,7 +125,7 @@ $ cargo run --quiet --example challenge -- 10
 
 ## Solved challenges
 
-LittleMonty10 through LittleMonty60 have verified solutions at every five-bit
+LittleMonty10 through LittleMonty65 have verified solutions at every five-bit
 step. [Post your scalar, method, and preferred credit in the solutions thread][submissions].
 
 <details>
@@ -144,6 +144,7 @@ step. [Post your scalar, method, and preferred credit in the solutions thread][s
 | LittleMonty50 | `00685fc2364e77` | Pollard rho | 10 s | [@tarcieri][tarcieri] / Codex |
 | LittleMonty55 | `0dcc5f02dbd612` | Pollard rho | 86 s | [@tarcieri][tarcieri] / Codex |
 | LittleMonty60 | `0135fe65af56d580` | Pollard rho with negation | 8.23 s | [@tarcieri][tarcieri] / Codex |
+| LittleMonty65 | `003f1aad3a061a6216` | Parallel Pollard rho | 413.76 s | [@tarcieri][tarcieri] / Codex |
 
 The December 6, 2026 run for LittleMonty10 through LittleMonty55 used
 [SageMath 10.9’s `Q.log(G)`][sage-log] on a lift of each published target.
@@ -155,6 +156,11 @@ LittleMonty60 used [Isogeny Labs’ native Pollard rho implementation][native-rh
 on one thread of the same CPU with seed 1. The change of coordinates
 $x=u+A/3$, $y=v$ carries $G$ and $Q$ to short Weierstrass form and preserves
 their discrete logarithm. The run used the smaller $y$ for the target lift.
+
+For LittleMonty65, [Isogeny Labs’ Metal backend][metal-rho] ran 2,048 parallel
+walks on an Apple M3 Max GPU. A Rust driver collected distinguished points
+and recovered the scalar from a collision. At the last progress report, 407 s
+in, the run had averaged 13.15 million walk steps per second.
 
 The Rust checker independently derived each target from its seed, checked
 $1\le d\le (r-1)/2$, and verified $u(dG)=u(Q)$.
@@ -189,3 +195,4 @@ Because Sage is slow and I didn't want to wait.
 [sage-log]: https://doc.sagemath.org/html/en/reference/arithmetic_curves/sage/schemes/elliptic_curves/ell_point.html#sage.schemes.elliptic_curves.ell_point.EllipticCurvePoint_finite_field.log
 [pari-dlog]: https://pari.math.u-bordeaux.fr/dochtml/html-stable/Arithmetic_functions.html#znlog
 [native-rho]: https://github.com/isogeny-labs/cryptanalysis/blob/7405c357725a5262d815e3c7a8ec26035aab7ea5/src/rho.c
+[metal-rho]: https://github.com/isogeny-labs/ecc-challenges/blob/d62cd62b01b4e4bb91f613cfcee6633b12e5b43d/worker/generic/engine_metal.mm
