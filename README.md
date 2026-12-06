@@ -4,7 +4,7 @@ A suite of tiny to medium-sized Montgomery curves for ECDLP-solving challenges,
 similar to the RSA challenges. LittleMonty [adapts the CFRG's curve selection
 procedure to each field width][selection].
 
-[Pick a curve from the full challenge table][suite-table]. There are 43 of them, from LittleMonty10 through LittleMonty220 in five-bit increments. **Keep real keys off this whole family.**
+[Pick a curve from the full challenge table][suite-table] or [see which challenges have been solved][solved]. There are 43 of them, from LittleMonty10 through LittleMonty220 in five-bit increments. **Keep real keys off this whole family.**
 
 The `littlemonty-suite` crate gives each selected curve its own module. For
 example, `littlemonty_suite::littlemonty10` provides the field prime, curve
@@ -123,6 +123,42 @@ $ cargo run --quiet --example challenge -- 10
 03c0
 ```
 
+## Solved challenges
+
+LittleMonty10 through LittleMonty55 have verified solutions at every five-bit
+step. [Post your scalar, method, and preferred credit in the solutions thread][submissions].
+
+<details>
+<summary>Show the verified scalars, methods, and solver credits</summary>
+
+| Curve | Scalar $d$ (big-endian hex) | Method | Solve time | Solved by |
+| --- | --- | --- | ---: | --- |
+| LittleMonty10 | `0066` | Baby-step/giant-step | 0.62 ms | [@tarcieri][tarcieri] / Codex |
+| LittleMonty15 | `0e11` | Baby-step/giant-step | 0.12 ms | [@tarcieri][tarcieri] / Codex |
+| LittleMonty20 | `01122c` | Baby-step/giant-step | 0.26 ms | [@tarcieri][tarcieri] / Codex |
+| LittleMonty25 | `002d8f50` | Baby-step/giant-step | 0.87 ms | [@tarcieri][tarcieri] / Codex |
+| LittleMonty30 | `031e1e2d` | Baby-step/giant-step | 6.5 ms | [@tarcieri][tarcieri] / Codex |
+| LittleMonty35 | `00e677f082` | Pollard rho | 65 ms | [@tarcieri][tarcieri] / Codex |
+| LittleMonty40 | `1a8596bb2f` | Pollard rho | 0.66 s | [@tarcieri][tarcieri] / Codex |
+| LittleMonty45 | `0022f3a4275a` | Pollard rho | 1.8 s | [@tarcieri][tarcieri] / Codex |
+| LittleMonty50 | `00685fc2364e77` | Pollard rho | 10 s | [@tarcieri][tarcieri] / Codex |
+| LittleMonty55 | `0dcc5f02dbd612` | Pollard rho | 86 s | [@tarcieri][tarcieri] / Codex |
+
+The December 6, 2026 run used [SageMath 10.9’s `Q.log(G)`][sage-log] on a
+lift of each published target. PARI/GP 2.17.4 handled the logarithms,
+[switching from baby-step/giant-step to Pollard rho at subgroup order $2^{32}$][pari-dlog].
+Times are wall time for one `Q.log(G)` call per row on an AMD EPYC 9V74.
+The Rust checker independently derived each target from its seed, checked
+$1\le d\le (r-1)/2$, and verified $u(dG)=u(Q)$.
+
+```console
+$ LITTLEMONTY_BITS=by5 cargo run --quiet --release --example challenge -- 10 0066
+03c0
+u([d]G) = u(Q)
+```
+
+</details>
+
 ## Why does it stop at 220?
 
 Because Sage is slow and I didn't want to wait.
@@ -139,3 +175,8 @@ Because Sage is slow and I didn't want to wait.
 [suite-tsv]: littlemonty.tsv
 [suite-json]: littlemonty.json
 [sea-data]: https://pari.math.u-bordeaux.fr/packages.html#seadata
+[solved]: #solved-challenges
+[submissions]: https://github.com/bikeshedders/littlemonty-suite/issues/1
+[tarcieri]: https://github.com/tarcieri
+[sage-log]: https://doc.sagemath.org/html/en/reference/arithmetic_curves/sage/schemes/elliptic_curves/ell_point.html#sage.schemes.elliptic_curves.ell_point.EllipticCurvePoint_finite_field.log
+[pari-dlog]: https://pari.math.u-bordeaux.fr/dochtml/html-stable/Arithmetic_functions.html#znlog
