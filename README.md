@@ -125,7 +125,7 @@ $ cargo run --quiet --example challenge -- 10
 
 ## Solved challenges
 
-LittleMonty10 through LittleMonty55 have verified solutions at every five-bit
+LittleMonty10 through LittleMonty60 have verified solutions at every five-bit
 step. [Post your scalar, method, and preferred credit in the solutions thread][submissions].
 
 <details>
@@ -143,11 +143,19 @@ step. [Post your scalar, method, and preferred credit in the solutions thread][s
 | LittleMonty45 | `0022f3a4275a` | Pollard rho | 1.8 s | [@tarcieri][tarcieri] / Codex |
 | LittleMonty50 | `00685fc2364e77` | Pollard rho | 10 s | [@tarcieri][tarcieri] / Codex |
 | LittleMonty55 | `0dcc5f02dbd612` | Pollard rho | 86 s | [@tarcieri][tarcieri] / Codex |
+| LittleMonty60 | `0135fe65af56d580` | Pollard rho with negation | 8.23 s | [@tarcieri][tarcieri] / Codex |
 
-The December 6, 2026 run used [SageMath 10.9’s `Q.log(G)`][sage-log] on a
-lift of each published target. PARI/GP 2.17.4 handled the logarithms,
+The December 6, 2026 run for LittleMonty10 through LittleMonty55 used
+[SageMath 10.9’s `Q.log(G)`][sage-log] on a lift of each published target.
+PARI/GP 2.17.4 handled those logarithms,
 [switching from baby-step/giant-step to Pollard rho at subgroup order $2^{32}$][pari-dlog].
-Times are wall time for one `Q.log(G)` call per row on an AMD EPYC 9V74.
+Those times are wall time for one `Q.log(G)` call per row on an AMD EPYC 9V74.
+
+LittleMonty60 used [Isogeny Labs’ native Pollard rho implementation][native-rho]
+on one thread of the same CPU with seed 1. The change of coordinates
+$x=u+A/3$, $y=v$ carries $G$ and $Q$ to short Weierstrass form and preserves
+their discrete logarithm. The run used the smaller $y$ for the target lift.
+
 The Rust checker independently derived each target from its seed, checked
 $1\le d\le (r-1)/2$, and verified $u(dG)=u(Q)$.
 
@@ -180,3 +188,4 @@ Because Sage is slow and I didn't want to wait.
 [tarcieri]: https://github.com/tarcieri
 [sage-log]: https://doc.sagemath.org/html/en/reference/arithmetic_curves/sage/schemes/elliptic_curves/ell_point.html#sage.schemes.elliptic_curves.ell_point.EllipticCurvePoint_finite_field.log
 [pari-dlog]: https://pari.math.u-bordeaux.fr/dochtml/html-stable/Arithmetic_functions.html#znlog
+[native-rho]: https://github.com/isogeny-labs/cryptanalysis/blob/7405c357725a5262d815e3c7a8ec26035aab7ea5/src/rho.c
