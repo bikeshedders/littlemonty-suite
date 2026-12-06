@@ -1,0 +1,8 @@
+{
+  "solvers": ["@tarcieri", "Codex"],
+  "method": "Pollard rho with negation",
+  "platform": "AMD EPYC 9V74",
+  "solutions": [
+    { "bits": 60, "scalar": "0135fe65af56d580", "time": "8.23 s" }
+  ]
+}

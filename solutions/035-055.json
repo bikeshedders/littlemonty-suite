@@ -1,0 +1,12 @@
+{
+  "solvers": ["@tarcieri", "Codex"],
+  "method": "Pollard rho",
+  "platform": "AMD EPYC 9V74",
+  "solutions": [
+    { "bits": 35, "scalar": "00e677f082", "time": "65 ms" },
+    { "bits": 40, "scalar": "1a8596bb2f", "time": "0.66 s" },
+    { "bits": 45, "scalar": "0022f3a4275a", "time": "1.8 s" },
+    { "bits": 50, "scalar": "00685fc2364e77", "time": "10 s" },
+    { "bits": 55, "scalar": "0dcc5f02dbd612", "time": "86 s" }
+  ]
+}

@@ -1,0 +1,25 @@
+name: Solutions
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify solutions
+    runs-on: ubuntu-latest
+    env:
+      LITTLEMONTY_BITS: by5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the published targets and challenge verifier
+        run: cargo test --locked --all-targets
+      - name: Verify every scalar and check the README
+        run: cargo run --locked --quiet --example challenge -- solutions --check
