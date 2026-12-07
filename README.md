@@ -168,6 +168,7 @@ generated table and solver links with the README. You can also
 | LittleMonty60 | `0135fe65af56d580` | Pollard rho with negation | 8.23 s | AMD EPYC 9V74 | [@tarcieri][solver-tarcieri] / Codex |
 | LittleMonty65 | `003f1aad3a061a6216` | Parallel Pollard rho | 413.76 s | Apple M3 Max GPU (Metal) | [@tarcieri][solver-tarcieri] / Codex |
 | LittleMonty70 | `078e93da4eeaba8cd5` | Parallel Pollard rho | 887.74 s | Apple M3 Max GPU (Metal) | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty75 | `0070dfe551209c2c0c3d` | Parallel Pollard rho | 3590.79 s | Apple M3 Max GPU (Metal) | [@tarcieri][solver-tarcieri] / Codex |
 
 <!-- END SOLUTIONS -->
 

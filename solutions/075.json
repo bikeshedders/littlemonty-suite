@@ -1,0 +1,8 @@
+{
+  "solvers": ["@tarcieri", "Codex"],
+  "method": "Parallel Pollard rho",
+  "platform": "Apple M3 Max GPU (Metal)",
+  "solutions": [
+    { "bits": 75, "scalar": "0070dfe551209c2c0c3d", "time": "3590.79 s" }
+  ]
+}
