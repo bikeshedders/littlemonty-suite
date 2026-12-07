@@ -169,6 +169,7 @@ generated table and solver links with the README. You can also
 | LittleMonty65 | `003f1aad3a061a6216` | Parallel Pollard rho | 413.76 s | Apple M3 Max GPU (Metal) | [@tarcieri][solver-tarcieri] / Codex |
 | LittleMonty70 | `078e93da4eeaba8cd5` | Parallel Pollard rho | 887.74 s | Apple M3 Max GPU (Metal) | [@tarcieri][solver-tarcieri] / Codex |
 | LittleMonty75 | `0070dfe551209c2c0c3d` | Parallel Pollard rho | 3590.79 s | Apple M3 Max GPU (Metal) | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty80 | `1f8658bf26426c1dd67b` | Parallel Pollard rho | 4749.77 s | Apple M5 Ultra GPU (Metal) | [@str4d][solver-str4d] / Codex |
 
 <!-- END SOLUTIONS -->
 
@@ -227,6 +228,7 @@ Because Sage is slow and I didn't want to wait.
 
 <!-- BEGIN SOLVER LINKS -->
 
+[solver-str4d]: https://github.com/str4d
 [solver-tarcieri]: https://github.com/tarcieri
 
 <!-- END SOLVER LINKS -->
