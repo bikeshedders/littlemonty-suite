@@ -4,7 +4,7 @@
     "Codex"
   ],
   "method": "Parallel Pollard rho",
-  "platform": "2 × Intel(R) Xeon(R) Gold 6334 CPU @ 3.60GHz (16 threads) / 2 × Intel(R) Xeon(R) Gold 6334 CPU @ 3.60GHz (32 threads)",
+  "platform": "Intel Xeon Gold 6334 3.6GHz x 2",
   "solutions": [
     {
       "bits": 85,
