@@ -1,13 +1,19 @@
-//! Verify the JSON batches in solutions/ and render the solved-challenges table.
+//! Verify the JSON batches in solutions/ and render the scoreboard and its thermometer.
+
+#[path = "records.rs"]
+mod records;
+#[path = "thermometer.rs"]
+mod thermometer;
 
 use serde::Deserialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
     error::Error,
     fs,
-    io::Write,
+    io::{self, Write},
     path::Path,
 };
+use thermometer::Progress;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -83,7 +89,22 @@ impl Scoreboard {
         Ok(())
     }
 
-    fn readme(&self, original: &str) -> Result<String> {
+    fn progress(&self) -> Result<Progress> {
+        // WIDTHS can be a contributor's partial build. The published table is the full suite.
+        let suite = records::parse(include_str!("../littlemonty.tsv"))?;
+        let goal = *suite.keys().next_back().ok_or("empty challenge suite")?;
+        if let Some(bits) = self.rows.keys().find(|bits| !suite.contains_key(bits)) {
+            return Err(format!("LittleMonty{bits} is outside the published suite").into());
+        }
+        Ok(Progress {
+            solved: self.rows.len(),
+            total: suite.len(),
+            goal,
+            next_open: suite.into_keys().find(|bits| !self.rows.contains_key(bits)),
+        })
+    }
+
+    fn readme(&self, original: &str, progress: &Progress) -> Result<String> {
         let mut table = String::from(
             "| Curve | Scalar $d$ (big-endian hex) | Method | Solve time | Platform | Solved by |\n| --- | --- | --- | ---: | --- | --- |",
         );
@@ -97,7 +118,9 @@ impl Scoreboard {
             .map(|id| format!("[solver-{id}]: https://github.com/{id}"))
             .collect::<Vec<_>>()
             .join("\n");
-        let readme = replace_block(original, "SOLUTIONS", &table)?;
+        let image = format!("![{}](solutions.svg)", progress.description());
+        let readme = replace_block(original, "SOLUTION PROGRESS", &image)?;
+        let readme = replace_block(&readme, "SOLUTIONS", &table)?;
         replace_block(&readme, "SOLVER LINKS", &links)
     }
 }
@@ -192,22 +215,42 @@ pub fn run(mode: Option<&str>) -> Result<()> {
     }
     let path = root.join("README.md");
     let original = fs::read_to_string(&path)?;
-    let generated = board.readme(&original)?;
+    let progress = board.progress()?;
+    let generated = board.readme(&original, &progress)?;
+    let svg = progress.svg();
+    let svg_path = root.join("solutions.svg");
+    let svg_stale = match fs::read(&svg_path) {
+        Ok(existing) => existing != svg.as_bytes(),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => true,
+        Err(err) => return Err(err.into()),
+    };
+    if svg_stale {
+        update_generated(&svg_path, &svg, write)?;
+    }
     if generated != original {
-        if !write {
-            return Err("README.md is stale. Run LITTLEMONTY_BITS=by5 cargo run --locked --example challenge -- solutions --write".into());
-        }
-        // Finish writing the complete README before replacing the contributor's copy.
-        let temp = path.with_extension(format!("md.{}.tmp", std::process::id()));
-        let mut file = fs::File::create_new(&temp)?;
-        let written = file.write_all(generated.as_bytes());
-        drop(file);
-        if let Err(err) = written.and_then(|()| fs::rename(&temp, &path)) {
-            let _ = fs::remove_file(temp);
-            return Err(err.into());
-        }
+        update_generated(&path, &generated, write)?;
     }
     println!("Verified {} solutions.", board.rows.len());
+    Ok(())
+}
+
+fn update_generated(path: &Path, contents: &str, write: bool) -> Result<()> {
+    if !write {
+        return Err(format!(
+            "{} is missing or stale. Run LITTLEMONTY_BITS=by5 cargo run --locked --example challenge -- solutions --write",
+            path.display()
+        )
+        .into());
+    }
+    // Finish writing the replacement before exposing it to a reader.
+    let temp = path.with_extension(format!("{}.tmp", std::process::id()));
+    let mut file = fs::File::create_new(&temp)?;
+    let written = file.write_all(contents.as_bytes());
+    drop(file);
+    if let Err(err) = written.and_then(|()| fs::rename(&temp, path)) {
+        let _ = fs::remove_file(temp);
+        return Err(err.into());
+    }
     Ok(())
 }
 
@@ -254,6 +297,36 @@ mod tests {
         for invalid in [&[][..], &[80, 90], &[80, 80]] {
             assert!(run_filename(&widths(invalid)).is_err());
         }
+    }
+
+    #[test]
+    fn a_solve_at_the_goal_leaves_the_thermometer_intact_until_every_gap_is_filled() {
+        let suite = records::parse(include_str!("../littlemonty.tsv")).unwrap();
+        let first = *suite.keys().next().unwrap();
+        let goal = *suite.keys().next_back().unwrap();
+        let mut board = Scoreboard::default();
+        let empty = board.progress().unwrap();
+        assert_eq!(
+            (empty.solved, empty.total, empty.goal),
+            (0, suite.len(), goal)
+        );
+
+        for &bits in suite.keys().skip(1) {
+            board.rows.insert(bits, String::new());
+        }
+        let partial = board.progress().unwrap();
+        assert_eq!(partial.solved, suite.len() - 1);
+        assert_eq!(partial.next_open, Some(first));
+        assert!(partial.svg().contains(r#"id="burst" display="none""#));
+
+        board.rows.insert(first, String::new());
+        let full = board.progress().unwrap();
+        assert_eq!(full.next_open, None);
+        assert_eq!(full.solved, full.total);
+        assert!(full.svg().contains(r#"id="burst" display="inline""#));
+
+        board.rows.insert(goal + 1, String::new());
+        assert!(board.progress().is_err());
     }
 
     #[test]

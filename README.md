@@ -125,6 +125,12 @@ $ cargo run --quiet --example challenge -- 10
 
 ## Solved challenges
 
+<!-- BEGIN SOLUTION PROGRESS -->
+
+![15 of 44 LittleMonty challenges solved. The goal is LittleMonty225. LittleMonty85 is the next open challenge.](solutions.svg)
+
+<!-- END SOLUTION PROGRESS -->
+
 To submit solutions, open a pull request with one or more JSON files under
 [`solutions/`][batches]. Name each file for the first and last curve in a run
 of consecutive five-bit widths, padded to three digits. [`010-030.json`][batch-solve]
@@ -136,8 +142,8 @@ for a GitHub profile or a plain display name. Each result needs the field
 width (`bits`) and the fixed-width big-endian hex `scalar`. You can also record
 the `platform` for the batch and the `time` for each solve, including its unit.
 
-Run this from the checkout, then include your JSON files and the updated README in
-the same pull request.
+Run this from the checkout, then include your JSON files, the updated README,
+and `solutions.svg` in the same pull request.
 
 ```sh
 LITTLEMONTY_BITS=by5 cargo run --locked --example challenge -- solutions --write
@@ -145,7 +151,9 @@ LITTLEMONTY_BITS=by5 cargo run --locked --example challenge -- solutions --write
 
 Every pull request runs the same command with `--check`. It verifies all
 submitted scalars, checks that each curve appears once, and compares the
-generated table and solver links with the README. You can also
+thermometer, table, and solver links with the checked-in copies. Each verified
+challenge raises the liquid and swells the bulb. The glass bursts when every
+challenge is solved. You can also
 [discuss a solve in the solutions thread][submissions].
 
 <details>

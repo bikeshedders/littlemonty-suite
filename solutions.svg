@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="488" height="222" viewBox="0 0 488 222" role="img" aria-labelledby="title desc">
+  <title id="title">LittleMonty challenge thermometer</title>
+  <desc id="desc">15 of 44 LittleMonty challenges solved. The goal is LittleMonty225. LittleMonty85 is the next open challenge.</desc>
+  <rect x="1" y="1" width="486" height="220" rx="12" fill="#faf5e9" stroke="#c7c3ad" stroke-width="2"/>
+  <path d="M163 20v182" fill="none" stroke="#d2cdb9"/>
+
+  <!-- Etched scale, with a marker at the surface of the liquid. -->
+  <g fill="none" stroke="#737c6c" stroke-linecap="round">
+    <path d="M51 36h12m-8 14h8m-12 14h12m-8 14h8m-12 14h12m-8 14h8m-12 14h12m-8 14h8m-12 14h12"/>
+    <path d="M60 43h3m-3 14h3m-3 14h3m-3 14h3m-3 14h3m-3 14h3m-3 14h3m-3 14h3" opacity=".65"/>
+  </g>
+  <g font-family="ui-monospace, 'DejaVu Sans Mono', monospace" font-size="12" text-anchor="end" fill="#515e53">
+    <text x="46" y="40">100</text><text x="46" y="96">50</text><text x="46" y="152">0</text>
+  </g>
+  <g transform="translate(0 109.82)" fill="#ac3c24">
+    <path d="m95 0 7 -4v8z"/>
+    <text x="108" y="5" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="bold">34%</text>
+  </g>
+
+  <g id="bulb" display="inline" stroke-linecap="round">
+    <path d="M72 150.41V36a8 8 0 0 1 16 0V150.41a21.16 21.16 0 1 1 -16 0Z" fill="#dce9e0" stroke="#293e35" stroke-width="2.6"/>
+    <path d="M80 170V113.82" fill="none" stroke="#ce482b" stroke-width="8"/>
+    <circle cx="80" cy="170" r="17.36" fill="#ce482b"/>
+    <path d="M76 38v58" fill="none" stroke="#fffdf4" stroke-width="1.7"/>
+    <g transform="translate(80 170) scale(17.36)" fill="none" stroke="#ffe2b6" stroke-width=".15">
+      <path d="M-.68 -.09a.7 .7 0 0 1 .42 -.53"/>
+    </g>
+  </g>
+
+  <g id="burst" display="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M72 140V36a8 8 0 0 1 16 0v101l-4 -3 -3 9 -4 -6z" fill="#dce9e0" stroke="#293e35" stroke-width="2.6"/>
+    <path d="M80 133V40" fill="none" stroke="#ce482b" stroke-width="8"/>
+    <path d="M76 38v58" fill="none" stroke="#fffdf4" stroke-width="1.7"/>
+    <path d="m78 149 5 9 15 -17 -3 15 18 -5 -12 14 22 4 -20 7 9 14 -19 -6 -3 18 -10 -15 -12 16 2 -20 -21 6 12 -15 -19 -5 20 -6 -9 -16 16 11z" fill="#f3b55d" stroke="#573f30" stroke-width="1.8"/>
+    <path d="m79 158 4 7 10 -8 -3 9 12 -2 -8 7 9 6 -13 -1 -2 8 -6 -7 -8 8 2 -11 -12 2 8 -7 -6 -5 10 2z" fill="#ce482b"/>
+    <path d="m56 142 -10 -13 3 17z m61 8 14 -9 -9 15z m-61 43 -12 11 16 -5z m47 1 6 13 3 -9z" fill="#c3ddd2" stroke="#293e35" stroke-width="1.7"/>
+    <g fill="none" stroke="#ac3c24" stroke-width="2">
+      <path d="m32 159 12 4m75 18 12 5m-67 13 -3 8m45 -67 4 -8"/>
+    </g>
+    <g fill="#ce482b"><circle cx="34" cy="181" r="2.6"/><circle cx="124" cy="131" r="2"/><circle cx="92" cy="208" r="2"/></g>
+  </g>
+
+  <g font-family="system-ui, 'DejaVu Sans', sans-serif" fill="#24392f">
+    <path d="M187 45V26m1 1c4 -3 7 3 13 0l-2 5 2 4c-6 3 -9 -3 -13 0" fill="#ce482b" stroke="#743b2b" stroke-width="1.6" stroke-linejoin="round"/>
+    <text x="210" y="41" font-size="17"><tspan fill="#536152">Goal</tspan><tspan dx="8" font-weight="bold">LittleMonty225</tspan></text>
+    <text x="182" y="119" font-family="Georgia, 'DejaVu Serif', serif" font-size="68" font-weight="bold">15<tspan dx="6" font-size="39" font-weight="normal" fill="#626b5e">/ 44</tspan></text>
+    <text x="187" y="148" font-size="19">challenges solved</text>
+    <path d="M186 166h275" fill="none" stroke="#d2cdb9"/>
+    <text x="186" y="193" font-size="17" xml:space="preserve"><tspan fill="#536152">Next open </tspan><tspan font-weight="bold">LittleMonty85</tspan></text>
+  </g>
+</svg>
