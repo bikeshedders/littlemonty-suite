@@ -127,7 +127,7 @@ $ cargo run --quiet --example challenge -- 10
 
 <!-- BEGIN SOLUTION PROGRESS -->
 
-![15 of 44 LittleMonty challenges solved. The goal is LittleMonty225. LittleMonty85 is the next open challenge.](solutions.svg)
+![16 of 44 LittleMonty challenges solved. The goal is LittleMonty225. LittleMonty90 is the next open challenge.](solutions.svg)
 
 <!-- END SOLUTION PROGRESS -->
 
@@ -178,6 +178,7 @@ challenge is solved. You can also
 | LittleMonty70 | `078e93da4eeaba8cd5` | Parallel Pollard rho | 887.74 s | Apple M3 Max GPU (Metal) | [@tarcieri][solver-tarcieri] / Codex |
 | LittleMonty75 | `0070dfe551209c2c0c3d` | Parallel Pollard rho | 3590.79 s | Apple M3 Max GPU (Metal) | [@tarcieri][solver-tarcieri] / Codex |
 | LittleMonty80 | `1f8658bf26426c1dd67b` | Parallel Pollard rho | 4749.77 s | Apple M5 Ultra GPU (Metal) | [@str4d][solver-str4d] / Codex |
+| LittleMonty85 | `016edfa3cb73af9866f7ec` | Parallel Pollard rho | 10417.76 s | Apple M5 Ultra GPU (Metal) | [@str4d][solver-str4d] / Codex |
 
 <!-- END SOLUTIONS -->
 

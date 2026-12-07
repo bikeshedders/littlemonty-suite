@@ -1,0 +1,8 @@
+{
+  "solvers": ["@str4d", "Codex"],
+  "method": "Parallel Pollard rho",
+  "platform": "Apple M5 Ultra GPU (Metal)",
+  "solutions": [
+    { "bits": 85, "scalar": "016edfa3cb73af9866f7ec", "time": "10417.76 s" }
+  ]
+}
