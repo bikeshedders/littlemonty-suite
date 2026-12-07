@@ -57,8 +57,8 @@ pub const fn montgomery_ladder<
             shift -= 1;
             let bit = Choice::from_u8_lsb(byte >> shift);
             let swap = last_bit.xor(bit);
-            cswap(&mut x2, &mut x3, swap);
-            cswap(&mut z2, &mut z3, swap);
+            x2.swap_if(&mut x3, swap);
+            z2.swap_if(&mut z3, swap);
             last_bit = bit;
 
             let a = x2.add(&z2);
@@ -75,38 +75,17 @@ pub const fn montgomery_ladder<
         }
     }
 
-    let x = select(x2, x3, last_bit);
-    let z = select(z2, z3, last_bit);
+    let x = x2.select(&x3, last_bit);
+    let z = z2.select(&z3, last_bit);
 
     // Differential addition degenerates at (0,0). Its odd multiples are (0,0)
     // and its even multiples are infinity.
     let nonzero = u.is_nonzero();
-    let x = select(ConstMontyForm::ZERO, x, nonzero);
-    let z = select(ConstMontyForm::ONE, z, nonzero);
+    let x = ConstMontyForm::ZERO.select(&x, nonzero);
+    let z = ConstMontyForm::ONE.select(&z, nonzero);
     let valid = canonical.and(nonzero.or(last_bit));
     match z.invert().filter_by(valid).into_option_copied() {
         Some(inv_z) => Some(x.mul(&inv_z).retrieve()),
         None => None,
     }
-}
-
-const fn cswap<M: ConstMontyParams<LIMBS>, const LIMBS: usize>(
-    a: &mut ConstMontyForm<M, LIMBS>,
-    b: &mut ConstMontyForm<M, LIMBS>,
-    swap: Choice,
-) {
-    (*a, *b) = (select(*a, *b, swap), select(*b, *a, swap));
-}
-
-// Select b when choice is set. The conditional copy of its residue is const-evaluable.
-const fn select<M: ConstMontyParams<LIMBS>, const LIMBS: usize>(
-    a: ConstMontyForm<M, LIMBS>,
-    b: ConstMontyForm<M, LIMBS>,
-    choice: Choice,
-) -> ConstMontyForm<M, LIMBS> {
-    let mut result = a.to_montgomery();
-    result
-        .as_mut_uint_ref()
-        .conditional_copy_from(b.as_montgomery().as_uint_ref(), choice);
-    ConstMontyForm::from_montgomery(result)
 }
