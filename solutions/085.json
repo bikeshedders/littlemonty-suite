@@ -1,15 +1,8 @@
 {
-  "solvers": [
-    "@tarcieri",
-    "Codex"
-  ],
+  "solvers": ["@str4d", "Codex"],
   "method": "Parallel Pollard rho",
-  "platform": "Intel Xeon Gold 6334 3.6GHz x 2",
+  "platform": "Apple M5 Ultra GPU (Metal)",
   "solutions": [
-    {
-      "bits": 85,
-      "scalar": "016edfa3cb73af9866f7ec",
-      "time": "6864.89 s"
-    }
+    { "bits": 85, "scalar": "016edfa3cb73af9866f7ec", "time": "10417.76 s" }
   ]
 }
