@@ -557,5 +557,18 @@
     "k": "4000000000000000000000000001638999058fd883675a5c24c3afa",
     "twist_k": "1fffffffffffffffffffffffffff4e3b337d3813be4c52d1ed9e26f",
     "target": "58c17a854ad9f2702fd7e933b275492971fd8acbacacf16ec8c7a6c"
+  },
+  {
+    "bits": 225,
+    "p": "1ffffffffffffffffffffffffffffffffffffffffffffffffffffffcf",
+    "A": "4126",
+    "r": "7fffffffffffffffffffffffffff86bcd1452a01c3558fbc60b06d43",
+    "twist_r": "800000000000000000000000000079432ebad5fe3caa70439f4f92a5",
+    "u": "4",
+    "v": "1fd8728623de903ce38f955c4b37b9f7bba070f66ffcc2535e2d4a4dc",
+    "abs_D": "11a3db0c78d87e9406a2b6a379308a676c448fc3f3719999912ce864b",
+    "k": "7fffffffffffffffffffffffffff86bcd1452a01c3558fbc60b06d42",
+    "twist_k": "7878787878787878787878787878ea9995648d2b84642d6cd22cc64",
+    "target": "be7d8e33105e2871b8c951ea9d472a628fe92b3dd28e1983b19b615c"
   }
 ]

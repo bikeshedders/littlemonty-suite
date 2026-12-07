@@ -4,7 +4,7 @@ A suite of tiny to medium-sized Montgomery curves for ECDLP-solving challenges,
 similar to the RSA challenges. LittleMonty [adapts the CFRG's curve selection
 procedure to each field width][selection].
 
-[Pick a curve from the full challenge table][suite-table] or [see which challenges have been solved][solved]. There are 43 of them, from LittleMonty10 through LittleMonty220 in five-bit increments. **Keep real keys off this whole family.**
+[Pick a curve from the full challenge table][suite-table] or [see which challenges have been solved][solved]. There are 44 of them, from LittleMonty10 through LittleMonty225 in five-bit increments. **Keep real keys off this whole family.**
 
 The `littlemonty-suite` crate gives each selected curve its own module. For
 example, `littlemonty_suite::littlemonty10` provides the field prime, curve
@@ -16,7 +16,7 @@ Use `--no-default-features` for the generic Montgomery ladder alone.
 ```sh
 LITTLEMONTY_BITS=10 cargo test --release             # just LittleMonty10
 cargo build --release                                # by10, 22 curves through 220
-LITTLEMONTY_BITS=by5 cargo test --release --all-targets  # all 43 curves
+LITTLEMONTY_BITS=by5 cargo test --release --all-targets  # all 44 curves
 ```
 
 The [TSV produced by Sage][suite-tsv] is the source for the Rust modules, [the Markdown table][suite-table], and [the JSON export][suite-json]. The first column, `bits`, is decimal. The other columns are hexadecimal integers. JSON stores those integers as strings to preserve every bit. Rebuild both exports after editing the TSV.
@@ -34,7 +34,7 @@ With SageMath and [PARI’s SEA data for point counting][sea-data] installed, yo
 sage curves.sage by5 > regenerated.tsv && diff -u littlemonty.tsv regenerated.tsv
 ```
 
-Each field width has its own deterministic search. For a quick spot check, `sage curves.sage 10 15` prints just those two rows and the header. The [generator][suite-search] flushes a row as soon as it finishes. Cargo can also run `sage` from `PATH`, or the executable named by `SAGE`. Request an unlisted width from 10 through 220 to generate just the missing rows, or set `LITTLEMONTY_REGENERATE=1` to regenerate every requested width. Cargo writes the selected parameters and Rust source into `OUT_DIR`. Set `LITTLEMONTY_PARAMS` to an explicit TSV to build entirely from that file.
+Each field width has its own deterministic search. For a quick spot check, `sage curves.sage 10 15` prints just those two rows and the header. The [generator][suite-search] flushes a row as soon as it finishes. Cargo can also run `sage` from `PATH`, or the executable named by `SAGE`. Request an unlisted width from 10 through 225 to generate just the missing rows, or set `LITTLEMONTY_REGENERATE=1` to regenerate every requested width. Cargo writes the selected parameters and Rust source into `OUT_DIR`. Set `LITTLEMONTY_PARAMS` to an explicit TSV to build entirely from that file.
 
 The `generate` example prints the TSV used by that build. To reproduce a single
 row from scratch, run `LITTLEMONTY_REGENERATE=1 LITTLEMONTY_BITS=10 cargo run --quiet --example generate`.
@@ -199,10 +199,6 @@ u([d]G) = u(Q)
 ```
 
 </details>
-
-## Why does it stop at 220?
-
-Because Sage is slow and I didn't want to wait.
 
 [poc-gtfo]: https://gist.github.com/tarcieri/5861d8510b54b88967a97dd1f3122fe8
 [selection]: #curve-selection
