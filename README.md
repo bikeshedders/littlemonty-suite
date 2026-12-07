@@ -178,7 +178,7 @@ challenge is solved. You can also
 | LittleMonty70 | `078e93da4eeaba8cd5` | Parallel Pollard rho | 887.74 s | Apple M3 Max GPU (Metal) | [@tarcieri][solver-tarcieri] / Codex |
 | LittleMonty75 | `0070dfe551209c2c0c3d` | Parallel Pollard rho | 3590.79 s | Apple M3 Max GPU (Metal) | [@tarcieri][solver-tarcieri] / Codex |
 | LittleMonty80 | `1f8658bf26426c1dd67b` | Parallel Pollard rho | 4749.77 s | Apple M5 Ultra GPU (Metal) | [@str4d][solver-str4d] / Codex |
-| LittleMonty85 | `016edfa3cb73af9866f7ec` | Parallel Pollard rho | 6864.89 s | 2 × Intel(R) Xeon(R) Gold 6334 CPU @ 3.60GHz (16 threads) / 2 × Intel(R) Xeon(R) Gold 6334 CPU @ 3.60GHz (32 threads) | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty85 | `016edfa3cb73af9866f7ec` | Parallel Pollard rho | 6864.89 s | Intel Xeon Gold 6334 3.6GHz x 2 | [@tarcieri][solver-tarcieri] / Codex |
 
 <!-- END SOLUTIONS -->
 
