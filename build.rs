@@ -12,7 +12,7 @@ use std::{
     process::Command,
 };
 
-const MAX_BITS: usize = 220;
+const MAX_BITS: usize = 225;
 
 fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo::rerun-if-changed=build.rs");

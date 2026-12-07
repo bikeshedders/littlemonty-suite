@@ -49,6 +49,7 @@ The field width $b$, prime offset $c$, coefficient $A$, and generator $u(G)$ are
 | LittleMonty210 | 65 | 35826 | 6 | `1000000000000000000000000004946c00e788a6e3b8b773fbce9` | `007c20eb3c70e67e4f7e15975ea82b1ceba7542854fe514029afff` |
 | LittleMonty215 | 157 | 200322 | 5 | `1ffffffffffffffffffffffffffc417755704b18bb5215cae45b09` | `413d25e315c0ad6e6fa502f1c9631022221ff16b290993d3c3ddff` |
 | LittleMonty220 | 77 | 38322 | 4 | `4000000000000000000000000001638999058fd883675a5c24c3afb` | `058c17a854ad9f2702fd7e933b275492971fd8acbacacf16ec8c7a6c` |
+| LittleMonty225 | 49 | 16678 | 4 | `7fffffffffffffffffffffffffff86bcd1452a01c3558fbc60b06d43` | `00be7d8e33105e2871b8c951ea9d472a628fe92b3dd28e1983b19b615c` |
 
 In the [JSON export][json] and [Sage parameter records][tsv], `u` and `v` give the generator, `target` gives $u(Q)$, and `twist_r` is the twist subgroup order. `abs_D` is the absolute CM discriminant. `k` and `twist_k` are the embedding degrees of the curve and twist. Regenerate this table with `cargo run --quiet --example export -- markdown > SUITE.md`.
 

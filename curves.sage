@@ -4,7 +4,7 @@ from hashlib import sha256
 import sys
 
 HEADER = "bits p A r twist_r u v abs_D k twist_k target".split()
-MAX_BITS = 220
+MAX_BITS = 225
 
 
 def coefficient(p):
