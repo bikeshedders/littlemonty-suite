@@ -1,5 +1,7 @@
 # The LittleMonty Suite
 
+<img src="littlemonty.png" width="256" height="256" alt="Little Monty holding a Montgomery curve-shaped lollipop">
+
 A suite of tiny to medium-sized Montgomery curves for ECDLP-solving challenges,
 similar to the RSA challenges. LittleMonty [adapts the CFRG's curve selection
 procedure to each field width][selection].
