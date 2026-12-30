@@ -129,7 +129,7 @@ $ cargo run --quiet --example challenge -- 10
 
 <!-- BEGIN SOLUTION PROGRESS -->
 
-![18 of 44 LittleMonty challenges solved. The goal is LittleMonty225. LittleMonty100 is the next open challenge.](solutions.svg)
+![19 of 44 LittleMonty challenges solved. The goal is LittleMonty225. LittleMonty105 is the next open challenge.](solutions.svg)
 
 <!-- END SOLUTION PROGRESS -->
 
@@ -183,6 +183,7 @@ challenge is solved. You can also
 | LittleMonty85 | `016edfa3cb73af9866f7ec` | Parallel Pollard rho | 10417.76 s | Apple M5 Ultra GPU (Metal) | [@str4d][solver-str4d] / Codex |
 | LittleMonty90 | `007ea49a970052039533fa9a` | Parallel Pollard rho | 15270.78 s | Intel Xeon Gold 6334 CPU 3.6GHz x 2 | [@tarcieri][solver-tarcieri] / Codex |
 | LittleMonty95 | `05b6b3988af17db69f17b8ef` | Parallel Pollard rho | 394914.82 s | 2 × Intel(R) Xeon(R) Gold 6334 CPU @ 3.60GHz (32 threads) | [@tarcieri][solver-tarcieri] / Codex |
+| LittleMonty100 | `0144a1c345c84444bf8c80226b` | Undisclosed | — | — | [@grittygrease][solver-grittygrease] |
 
 <!-- END SOLUTIONS -->
 
@@ -237,6 +238,7 @@ u([d]G) = u(Q)
 
 <!-- BEGIN SOLVER LINKS -->
 
+[solver-grittygrease]: https://github.com/grittygrease
 [solver-str4d]: https://github.com/str4d
 [solver-tarcieri]: https://github.com/tarcieri
 
